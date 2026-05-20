@@ -37,9 +37,15 @@ import {
   playbooks,
   workflowColumns
 } from './data/workspace';
+import { useFirebase } from './services/firebaseClient';
+import { createMockCall } from './services/mockCalls';
+import {
+  createWorkflowCard,
+  deleteWorkflowCard,
+  loadWorkflows,
+  moveWorkflowCard
+} from './services/workflowStore';
 import './styles.css';
-
-const API_BASE = 'http://localhost:4000/api';
 
 const navigation = [
   { id: 'dashboard', label: 'Dashboard', icon: Activity },
@@ -76,6 +82,15 @@ function PageHeader({ eyebrow, title, description, action }) {
       </div>
       {action}
     </header>
+  );
+}
+
+function WorkspaceMode() {
+  return (
+    <div className="mode-banner">
+      <span>{useFirebase ? 'Firebase connected' : 'Local API mode'}</span>
+      <strong>{useFirebase ? 'Auth + Firestore ready' : 'Using local JSON API until .env.local is configured'}</strong>
+    </div>
   );
 }
 
@@ -153,11 +168,10 @@ function CustomWorkflowBoard() {
   const [syncState, setSyncState] = useState('Local demo');
 
   useEffect(() => {
-    fetch(`${API_BASE}/workflows`)
-      .then((response) => response.ok ? response.json() : Promise.reject(new Error('Workflow load failed')))
+    loadWorkflows()
       .then((data) => {
         setColumns(data);
-        setSyncState('Saved to API');
+        setSyncState(useFirebase ? 'Saved to Firestore' : 'Saved to API');
       })
       .catch(() => setSyncState('Local demo'));
   }, []);
@@ -173,15 +187,9 @@ function CustomWorkflowBoard() {
     };
     let card = fallbackCard;
     try {
-      const response = await fetch(`${API_BASE}/workflows/cards`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ columnId, title })
-      });
-      if (response.ok) {
-        card = await response.json();
-        setSyncState('Saved to API');
-      }
+      const column = columns.find((item) => item.id === columnId);
+      card = await createWorkflowCard(columnId, title, column?.cards.length ?? 0);
+      setSyncState(useFirebase ? 'Saved to Firestore' : 'Saved to API');
     } catch {
       setSyncState('Local demo');
     }
@@ -198,8 +206,8 @@ function CustomWorkflowBoard() {
         : column
     )));
     try {
-      await fetch(`${API_BASE}/workflows/${columnId}/cards/${cardId}`, { method: 'DELETE' });
-      setSyncState('Saved to API');
+      await deleteWorkflowCard(columnId, cardId);
+      setSyncState(useFirebase ? 'Saved to Firestore' : 'Saved to API');
     } catch {
       setSyncState('Local demo');
     }
@@ -222,18 +230,13 @@ function CustomWorkflowBoard() {
       });
     });
     try {
-      const response = await fetch(`${API_BASE}/workflows/move`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sourceColumnId: draggedCard.columnId,
-          targetColumnId,
-          cardId: draggedCard.cardId
-        })
-      });
-      if (response.ok) {
-        setColumns(await response.json());
-        setSyncState('Saved to API');
+      const targetColumn = columns.find((column) => column.id === targetColumnId);
+      const sourceColumn = columns.find((column) => column.id === draggedCard.columnId);
+      const card = sourceColumn?.cards.find((item) => item.id === draggedCard.cardId);
+      if (card) {
+        const serverColumns = await moveWorkflowCard(draggedCard.columnId, targetColumnId, card, targetColumn?.cards.length ?? 0);
+        if (serverColumns) setColumns(serverColumns);
+        setSyncState(useFirebase ? 'Saved to Firestore' : 'Saved to API');
       }
     } catch {
       setSyncState('Local demo');
@@ -581,13 +584,7 @@ function CallsPage() {
     }
 
     try {
-      const response = await fetch(`${API_BASE}/calls/mock`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(callForm)
-      });
-      if (!response.ok) throw new Error('Call failed');
-      const call = await response.json();
+      const call = await createMockCall(callForm);
       setCallStatus(`Queued ${call.agent} call for ${call.number}`);
     } catch {
       setCallStatus('API not running. Start npm run api');
@@ -804,6 +801,7 @@ function App() {
       </aside>
 
       <section className="content">
+        <WorkspaceMode />
         {pages[activePage]}
       </section>
     </main>
