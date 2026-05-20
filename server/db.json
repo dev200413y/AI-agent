@@ -1,0 +1,82 @@
+{
+  "workflowColumns": [
+    {
+      "id": "new",
+      "title": "New leads",
+      "cards": [
+        {
+          "id": "lead-1",
+          "title": "Missed call callback",
+          "detail": "AI calls new enquiries within 60 seconds",
+          "tag": "Call"
+        },
+        {
+          "id": "lead-2",
+          "title": "Website enquiry",
+          "detail": "Ask budget, need, city, and timeline",
+          "tag": "Chat"
+        },
+        {
+          "id": "custom-1779259928775",
+          "title": "Persisted workflow item",
+          "detail": "Custom workflow item",
+          "tag": "Custom"
+        }
+      ]
+    },
+    {
+      "id": "qualified",
+      "title": "Qualified",
+      "cards": [
+        {
+          "id": "lead-3",
+          "title": "High-intent buyer",
+          "detail": "Send offer and payment link",
+          "tag": "Sales"
+        }
+      ]
+    },
+    {
+      "id": "followup",
+      "title": "Follow-up",
+      "cards": [
+        {
+          "id": "lead-4",
+          "title": "Payment reminder",
+          "detail": "Voice + message reminder tomorrow",
+          "tag": "Campaign"
+        }
+      ]
+    },
+    {
+      "id": "done",
+      "title": "Converted",
+      "cards": [
+        {
+          "id": "lead-5",
+          "title": "Booked appointment",
+          "detail": "Reminder scheduled and owner notified",
+          "tag": "CRM"
+        }
+      ]
+    }
+  ],
+  "calls": [
+    {
+      "id": "call-1779259928778",
+      "number": "+91 91111 11111",
+      "agent": "Sales Agent",
+      "language": "Hindi",
+      "status": "queued",
+      "createdAt": "2026-05-20T06:52:08.778Z"
+    },
+    {
+      "id": "call-1779259867709",
+      "number": "+91 90000 00000",
+      "agent": "Receptionist",
+      "language": "Hinglish",
+      "status": "queued",
+      "createdAt": "2026-05-20T06:51:07.709Z"
+    }
+  ]
+}
