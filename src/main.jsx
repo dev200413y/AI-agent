@@ -48,14 +48,14 @@ import {
 import './styles.css';
 
 const navigation = [
-  { id: 'dashboard', label: 'Dashboard', icon: Activity },
-  { id: 'crm', label: 'CRM', icon: UsersRound },
-  { id: 'agents', label: 'Agents', icon: Bot },
-  { id: 'calls', label: 'Calls', icon: PhoneCall },
-  { id: 'campaigns', label: 'Campaigns', icon: Megaphone },
-  { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-  { id: 'organization', label: 'Organization', icon: Building2 },
-  { id: 'settings', label: 'Settings', icon: Settings2 }
+  { id: 'dashboard', label: 'Home', icon: Activity },
+  { id: 'crm', label: 'Customers', icon: UsersRound },
+  { id: 'agents', label: 'AI Staff', icon: Bot },
+  { id: 'calls', label: 'Call Desk', icon: PhoneCall },
+  { id: 'campaigns', label: 'Follow-ups', icon: Megaphone },
+  { id: 'analytics', label: 'Reports', icon: BarChart3 },
+  { id: 'organization', label: 'Team', icon: Building2 },
+  { id: 'settings', label: 'Setup', icon: Settings2 }
 ];
 
 const pipeline = [
@@ -71,6 +71,15 @@ const analytics = [
   { label: 'Lead conversion', value: 38 },
   { label: 'Human handoff', value: 14 }
 ];
+
+function notify(message) {
+  window.dispatchEvent(new CustomEvent('everyagent:notify', { detail: message }));
+}
+
+function Toast({ message }) {
+  if (!message) return null;
+  return <div className="toast" role="status">{message}</div>;
+}
 
 function PageHeader({ eyebrow, title, description, action }) {
   return (
@@ -88,8 +97,8 @@ function PageHeader({ eyebrow, title, description, action }) {
 function WorkspaceMode() {
   return (
     <div className="mode-banner">
-      <span>{useFirebase ? 'Firebase connected' : 'Local API mode'}</span>
-      <strong>{useFirebase ? 'Auth + Firestore ready' : 'Using local JSON API until .env.local is configured'}</strong>
+      <span>{useFirebase ? 'Cloud save on' : 'Demo save on'}</span>
+      <strong>{useFirebase ? 'Your business data is connected to Firebase' : 'Changes are saved on this computer while we set up cloud sync'}</strong>
     </div>
   );
 }
@@ -113,7 +122,14 @@ function PlaybookCard({ item }) {
     <article className="playbook-card">
       <div className="playbook-top">
         <span><Icon size={20} /></span>
-        <button aria-label={`Open ${item.title}`} title={`Open ${item.title}`}><ChevronRight size={18} /></button>
+        <button
+          aria-label={`Open ${item.title}`}
+          onClick={() => notify(`${item.title} workflow opened`)}
+          title={`Open ${item.title}`}
+          type="button"
+        >
+          <ChevronRight size={18} />
+        </button>
       </div>
       <h3>{item.title}</h3>
       <p>{item.description}</p>
@@ -134,15 +150,95 @@ function RoleStrip() {
   );
 }
 
+const setupSteps = [
+  { title: 'Tell us about your business', detail: 'Add services, prices, timings, and common customer questions.', action: 'Add business info', icon: Settings2 },
+  { title: 'Choose what AI should handle', detail: 'Calls, customer messages, booking, payment reminders, or support.', action: 'Choose jobs', icon: Bot },
+  { title: 'Test with one customer', detail: 'Try a safe demo call or message before going live.', action: 'Start test', icon: PhoneCall }
+];
+
+const todayActions = [
+  { title: 'New customers waiting', value: '4', detail: 'Reply or let AI follow up', action: 'View customers', target: 'crm', icon: UsersRound },
+  { title: 'Follow-ups ready', value: '3', detail: 'Payment, demo, and offer reminders', action: 'Open follow-ups', target: 'campaigns', icon: Megaphone },
+  { title: 'AI call test', value: '1 min', detail: 'Enter a number and try the flow', action: 'Try call', target: 'calls', icon: PhoneCall }
+];
+
+function SetupGuide({ onNavigate }) {
+  return (
+    <section className="simple-grid">
+      {setupSteps.map((step, index) => {
+        const Icon = step.icon;
+        return (
+          <article className="simple-card" key={step.title}>
+            <div className="step-number">{index + 1}</div>
+            <div className="simple-icon"><Icon size={22} /></div>
+            <h2>{step.title}</h2>
+            <p>{step.detail}</p>
+            <button className="icon-text" onClick={() => onNavigate(index === 2 ? 'calls' : 'settings')} type="button">
+              {step.action}
+            </button>
+          </article>
+        );
+      })}
+    </section>
+  );
+}
+
+function TodayActions({ onNavigate }) {
+  return (
+    <section className="panel owner-panel">
+      <div className="panel-heading">
+        <div>
+          <span className="eyebrow">Today</span>
+          <h2>What needs attention</h2>
+        </div>
+      </div>
+      <div className="owner-actions">
+        {todayActions.map((item) => {
+          const Icon = item.icon;
+          return (
+            <button className="owner-action" key={item.title} onClick={() => onNavigate(item.target)} type="button">
+              <span><Icon size={20} /></span>
+              <div>
+                <strong>{item.title}</strong>
+                <p>{item.detail}</p>
+              </div>
+              <b>{item.value}</b>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function PlainLanguageStrip() {
+  return (
+    <section className="plain-strip">
+      <div>
+        <strong>No technical setup needed</strong>
+        <span>We ask simple business questions and turn them into AI call, chat, and follow-up workflows.</span>
+      </div>
+      <div>
+        <strong>Built for affordable plans</strong>
+        <span>Start with basic customer follow-up and add advanced tools only when the business needs them.</span>
+      </div>
+      <div>
+        <strong>Human control stays on</strong>
+        <span>AI can handle routine work, but owner approval and team handoff remain visible.</span>
+      </div>
+    </section>
+  );
+}
+
 function LeadTable({ full = false }) {
   return (
     <section className="panel lead-panel">
       <div className="panel-heading">
         <div>
-          <span className="eyebrow">CRM</span>
-          <h2>{full ? 'Customer Pipeline' : 'Live Leads'}</h2>
+          <span className="eyebrow">Customers</span>
+          <h2>{full ? 'Customer List' : 'New Customers'}</h2>
         </div>
-        <button className="icon-text"><UserRoundPlus size={18} /> Add lead</button>
+        <button className="icon-text" onClick={() => notify('Customer form opened')} type="button"><UserRoundPlus size={18} /> Add customer</button>
       </div>
       <div className="table">
         {leads.map((lead) => (
@@ -248,10 +344,10 @@ function CustomWorkflowBoard() {
     <section className="panel board-panel">
       <div className="panel-heading">
         <div>
-          <span className="eyebrow">Personalize</span>
-          <h2>Company Workflow Board</h2>
+          <span className="eyebrow">Your Process</span>
+          <h2>Customer Follow-up Board</h2>
         </div>
-        <button className="icon-text"><Workflow size={18} /> {syncState}</button>
+        <button className="icon-text" onClick={() => notify(syncState)} type="button"><Workflow size={18} /> {syncState}</button>
       </div>
       <div className="kanban-board">
         {columns.map((column) => (
@@ -311,8 +407,8 @@ function AgentSimulator() {
     <section className="panel simulator">
       <div className="panel-heading">
         <div>
-          <span className="eyebrow">AI Agent</span>
-          <h2>Call and Chat Simulator</h2>
+          <span className="eyebrow">Try It</span>
+          <h2>See how AI talks</h2>
         </div>
         <div className="segmented" aria-label="Channel selector">
           <button className={mode === 'call' ? 'active' : ''} onClick={() => setMode('call')}><PhoneCall size={16} /> Call</button>
@@ -326,7 +422,7 @@ function AgentSimulator() {
             {languages.map((item) => <option key={item}>{item}</option>)}
           </select>
         </label>
-        <button className="primary"><Mic size={18} /> Start demo</button>
+        <button className="primary" onClick={() => notify(`${mode === 'call' ? 'Call' : 'Chat'} demo started`)} type="button"><Mic size={18} /> Try demo</button>
       </div>
       <div className="phone-shell">
         <div className="call-header">
@@ -354,14 +450,14 @@ function KnowledgeSetup() {
     <section className="panel setup-panel">
       <div className="panel-heading">
         <div>
-          <span className="eyebrow">No-code setup</span>
-          <h2>Business Brain</h2>
+          <span className="eyebrow">Business Info</span>
+          <h2>What AI should know</h2>
         </div>
-        <button className="icon-only" aria-label="Settings" title="Settings"><Settings2 size={19} /></button>
+        <button className="icon-only" aria-label="Settings" onClick={() => notify('Business brain settings opened')} title="Settings" type="button"><Settings2 size={19} /></button>
       </div>
       <div className="setup-grid">
         <label>
-          Business type
+          What kind of business?
           <select defaultValue="Any local business">
             <option>Any local business</option>
             <option>Clinic</option>
@@ -372,7 +468,7 @@ function KnowledgeSetup() {
           </select>
         </label>
         <label>
-          Agent role
+          What should AI do first?
           <select defaultValue="Receptionist + sales">
             <option>Receptionist + sales</option>
             <option>Warm sales assistant</option>
@@ -382,14 +478,14 @@ function KnowledgeSetup() {
           </select>
         </label>
         <label className="wide">
-          Business knowledge
+          Services, prices, timings, common questions
           <textarea defaultValue={'Services: bookings, product questions, support, payments\nPricing: add plans, discounts, delivery rules\nHandoff: send complex leads to owner or team'} />
         </label>
       </div>
       <div className="checklist">
-        <div><CheckCircle2 size={18} /> FAQs trained</div>
-        <div><CheckCircle2 size={18} /> Messaging channels connected</div>
-        <div><Clock3 size={18} /> Call provider integration pending</div>
+        <div><CheckCircle2 size={18} /> Business answers added</div>
+        <div><CheckCircle2 size={18} /> Messages ready for testing</div>
+        <div><Clock3 size={18} /> Real calling setup pending</div>
       </div>
     </section>
   );
@@ -400,10 +496,10 @@ function FlowBuilder() {
     <section className="panel flow-panel">
       <div className="panel-heading">
         <div>
-          <span className="eyebrow">Automation</span>
-          <h2>Omnichannel Flow</h2>
+          <span className="eyebrow">Follow-up Flow</span>
+          <h2>What AI does step by step</h2>
         </div>
-        <button className="icon-text"><Send size={18} /> Test</button>
+        <button className="icon-text" onClick={() => notify('Test automation queued')} type="button"><Send size={18} /> Test</button>
       </div>
       <div className="flow-list">
         {channelFlow.map((step, index) => (
@@ -425,7 +521,7 @@ function CampaignsPanel() {
           <span className="eyebrow">Campaigns</span>
           <h2>Outbound Automation</h2>
         </div>
-        <button className="icon-text"><Megaphone size={18} /> New</button>
+        <button className="icon-text" onClick={() => notify('New campaign draft created')} type="button"><Megaphone size={18} /> New</button>
       </div>
       <div className="mini-list">
         {campaigns.map((campaign) => (
@@ -451,7 +547,7 @@ function OrganizationPanel() {
           <span className="eyebrow">Organization</span>
           <h2>Teams and Handoffs</h2>
         </div>
-        <button className="icon-text"><Building2 size={18} /> Invite</button>
+        <button className="icon-text" onClick={() => notify('Invite flow opened')} type="button"><Building2 size={18} /> Invite</button>
       </div>
       <div className="mini-list">
         {organization.map((item) => (
@@ -469,21 +565,23 @@ function OrganizationPanel() {
   );
 }
 
-function DashboardPage() {
+function DashboardPage({ onNavigate }) {
   return (
     <section className="page">
       <PageHeader
-        eyebrow="India-first multilingual workspace"
-        title="AI staff for every customer conversation"
-        description="Run calls, chat, support, sales follow-ups, campaigns, operations, and organization handoffs from one dashboard."
-        action={<button className="primary"><BellRing size={18} /> Launch AI workspace</button>}
+        eyebrow="Start here"
+        title="Let AI handle customer calls and follow-ups"
+        description="Set up your business once. EveryAgent can answer routine questions, follow up with customers, book appointments, and tell your team when a human should step in."
+        action={<button className="primary" onClick={() => onNavigate('settings')} type="button"><BellRing size={18} /> Set up business</button>}
       />
-      <RoleStrip />
+      <SetupGuide onNavigate={onNavigate} />
+      <TodayActions onNavigate={onNavigate} />
+      <PlainLanguageStrip />
       <section className="stats-grid">
-        <StatCard icon={PhoneCall} label="Calls handled" value="1,248" trend="+18% this week" />
-        <StatCard icon={MessageCircle} label="Messages handled" value="8,930" trend="92% automated" />
-        <StatCard icon={Megaphone} label="Campaign touches" value="3,420" trend="38% response rate" />
-        <StatCard icon={Languages} label="Languages" value="10" trend="Indic-first" />
+        <StatCard icon={PhoneCall} label="Calls answered" value="1,248" trend="+18% this week" />
+        <StatCard icon={MessageCircle} label="Messages replied" value="8,930" trend="92% handled" />
+        <StatCard icon={Megaphone} label="Follow-ups sent" value="3,420" trend="38% replied" />
+        <StatCard icon={Languages} label="Languages" value="10" trend="For local customers" />
       </section>
       <section className="page-grid two-col">
         <AgentSimulator />
@@ -499,10 +597,10 @@ function CrmPage() {
   return (
     <section className="page">
       <PageHeader
-        eyebrow="CRM"
-        title="Leads, customers, follow-ups, and handoffs"
-        description="Track every customer from first message or call to conversion, with owner, language, next action, and status."
-        action={<button className="primary"><UserRoundPlus size={18} /> Add customer</button>}
+        eyebrow="Customers"
+        title="See who needs a reply"
+        description="Keep customer names, needs, language, and next follow-up in one simple place."
+        action={<button className="primary" onClick={() => notify('Customer form opened')} type="button"><UserRoundPlus size={18} /> Add customer</button>}
       />
       <section className="stats-grid">
         {pipeline.map((item) => (
@@ -511,7 +609,7 @@ function CrmPage() {
             <div>
               <p>{item.label}</p>
               <strong>{item.value}</strong>
-              <span>pipeline contacts</span>
+              <span>customers</span>
             </div>
           </section>
         ))}
@@ -521,14 +619,14 @@ function CrmPage() {
         <section className="panel">
           <div className="panel-heading">
             <div>
-              <span className="eyebrow">Tasks</span>
-              <h2>Next Actions</h2>
+              <span className="eyebrow">Next</span>
+              <h2>What to do next</h2>
             </div>
           </div>
           <div className="mini-list">
-            <div className="mini-row single"><strong>Call hot lead at 5:30 PM</strong><span>Assigned to AI agent</span></div>
-            <div className="mini-row single"><strong>Send proposal to clinic</strong><span>Human approval needed</span></div>
-            <div className="mini-row single"><strong>Payment reminder batch</strong><span>124 contacts ready</span></div>
+            <div className="mini-row single"><strong>Call Riya at 5:30 PM</strong><span>AI can do this</span></div>
+            <div className="mini-row single"><strong>Send price details to clinic</strong><span>Owner approval useful</span></div>
+            <div className="mini-row single"><strong>Payment reminders</strong><span>124 customers ready</span></div>
           </div>
         </section>
       </section>
@@ -541,10 +639,10 @@ function AgentsPage() {
   return (
     <section className="page">
       <PageHeader
-        eyebrow="Agents"
-        title="Create AI staff for every department"
-        description="Configure role, language, channel, business knowledge, escalation rules, and what each agent is allowed to do."
-        action={<button className="primary"><Bot size={18} /> New agent</button>}
+        eyebrow="AI Staff"
+        title="Choose what your AI helper should do"
+        description="Start with one simple job like answering calls, replying to messages, or sending follow-ups. Add more later."
+        action={<button className="primary" onClick={() => notify('New AI helper opened')} type="button"><Bot size={18} /> Add AI helper</button>}
       />
       <section className="agent-grid">
         {agentRoles.map((role) => (
@@ -553,11 +651,11 @@ function AgentsPage() {
             <h2>{role.name}</h2>
             <p>{role.detail}</p>
             <div className="agent-meta">
-              <span>Voice</span>
-              <span>Chat</span>
-              <span>CRM</span>
+              <span>Phone</span>
+              <span>Messages</span>
+              <span>Customers</span>
             </div>
-            <button className="icon-text"><SlidersHorizontal size={18} /> Configure</button>
+            <button className="icon-text" onClick={() => notify(`${role.name} configuration opened`)} type="button"><SlidersHorizontal size={18} /> Configure</button>
           </article>
         ))}
       </section>
@@ -594,18 +692,18 @@ function CallsPage() {
   return (
     <section className="page">
       <PageHeader
-        eyebrow="Calls"
-        title="AI calling console"
-        description="Prototype incoming and outgoing call flows. Real calling will connect through Exotel, Twilio, Plivo, Airtel IQ, or SIP."
-        action={<button className="primary" onClick={startMockCall}><PhoneCall size={18} /> Start call</button>}
+        eyebrow="Call Desk"
+        title="Test an AI phone call"
+        description="Enter a customer number and test the flow safely. Real phone calling will be connected after provider setup."
+        action={<button className="primary" onClick={startMockCall} type="button"><PhoneCall size={18} /> Try call</button>}
       />
       <section className="page-grid two-col">
         <AgentSimulator />
         <section className="panel">
           <div className="panel-heading">
             <div>
-              <span className="eyebrow">Call setup</span>
-              <h2>Number and Routing</h2>
+              <span className="eyebrow">Call Test</span>
+              <h2>Who should AI call?</h2>
             </div>
           </div>
           <div className="setup-grid single-col">
@@ -650,10 +748,10 @@ function CampaignsPage() {
   return (
     <section className="page">
       <PageHeader
-        eyebrow="Campaigns"
-        title="Automated follow-up campaigns"
-        description="Run lead recovery, payment reminders, broadcasts, reactivation, and service updates across voice and messaging channels."
-        action={<button className="primary"><Megaphone size={18} /> Create campaign</button>}
+        eyebrow="Follow-ups"
+        title="Bring customers back automatically"
+        description="Send reminders for payments, missed calls, appointments, offers, and service updates."
+        action={<button className="primary" onClick={() => notify('Follow-up builder opened')} type="button"><Megaphone size={18} /> Create follow-up</button>}
       />
       <section className="page-grid two-col">
         <CampaignsPanel />
@@ -668,10 +766,10 @@ function AnalyticsPage() {
   return (
     <section className="page">
       <PageHeader
-        eyebrow="Analytics"
-        title="Understand performance across calls, messages, agents, and campaigns"
-        description="See what is working, where customers drop, how often humans are needed, and which languages convert best."
-        action={<button className="icon-text"><BarChart3 size={18} /> Export</button>}
+        eyebrow="Reports"
+        title="Know what is working"
+        description="See calls answered, replies sent, customers converted, and when a human had to help."
+        action={<button className="icon-text" onClick={() => notify('Analytics export prepared')} type="button"><BarChart3 size={18} /> Export</button>}
       />
       <section className="stats-grid">
         <StatCard icon={BarChart3} label="Conversion rate" value="38%" trend="+6% vs last week" />
@@ -704,10 +802,10 @@ function AutomationsPage() {
   return (
     <section className="page">
       <PageHeader
-        eyebrow="Automations"
-        title="Ready workflows for local businesses"
-        description="Use proven workflows for missed calls, lead nurture, booking, payment reminders, support, and customer reactivation."
-        action={<button className="primary"><Workflow size={18} /> Build flow</button>}
+        eyebrow="Ready Work"
+        title="Choose a ready-made task"
+        description="Pick common business tasks like missed call follow-up, appointment booking, payment reminder, or customer support."
+        action={<button className="primary" onClick={() => notify('Task builder opened')} type="button"><Workflow size={18} /> Build task</button>}
       />
       <section className="playbook-grid">
         {playbooks.map((item) => <PlaybookCard item={item} key={item.title} />)}
@@ -721,25 +819,25 @@ function SettingsPage() {
   return (
     <section className="page">
       <PageHeader
-        eyebrow="Settings"
-        title="Workspace setup"
-        description="Connect channels, AI models, call providers, billing, compliance, and business data sources."
-        action={<button className="primary"><Settings2 size={18} /> Save setup</button>}
+        eyebrow="Setup"
+        title="Tell AI about your business"
+        description="Add your services, prices, timings, language, and handoff rules. This is what AI uses when talking to customers."
+        action={<button className="primary" onClick={() => notify('Business setup saved')} type="button"><Settings2 size={18} /> Save business info</button>}
       />
       <section className="page-grid two-col">
         <KnowledgeSetup />
         <section className="panel">
           <div className="panel-heading">
             <div>
-              <span className="eyebrow">Integrations</span>
-              <h2>Connectors</h2>
+              <span className="eyebrow">Connections</span>
+              <h2>What is connected</h2>
             </div>
           </div>
           <div className="checklist">
-            <div><Clock3 size={18} /> Call provider</div>
-            <div><Clock3 size={18} /> Messaging channel</div>
-            <div><Clock3 size={18} /> Database and CRM</div>
-            <div><Clock3 size={18} /> AI model provider</div>
+            <div><Clock3 size={18} /> Real phone calling</div>
+            <div><Clock3 size={18} /> Customer messages</div>
+            <div><Clock3 size={18} /> Customer data saving</div>
+            <div><Clock3 size={18} /> AI answer engine</div>
           </div>
         </section>
       </section>
@@ -749,8 +847,18 @@ function SettingsPage() {
 
 function App() {
   const [activePage, setActivePage] = useState('dashboard');
+  const [toast, setToast] = useState('');
+  useEffect(() => {
+    const onNotify = (event) => {
+      setToast(event.detail);
+      window.clearTimeout(window.everyagentToastTimer);
+      window.everyagentToastTimer = window.setTimeout(() => setToast(''), 2400);
+    };
+    window.addEventListener('everyagent:notify', onNotify);
+    return () => window.removeEventListener('everyagent:notify', onNotify);
+  }, []);
   const pages = {
-    dashboard: <DashboardPage />,
+    dashboard: <DashboardPage onNavigate={setActivePage} />,
     crm: <CrmPage />,
     agents: <AgentsPage />,
     calls: <CallsPage />,
@@ -760,10 +868,10 @@ function App() {
     organization: (
       <section className="page">
         <PageHeader
-          eyebrow="Organization"
-          title="Teams, permissions, and handoffs"
-          description="Define which team owns each customer type, when AI should escalate, and who gets notified."
-          action={<button className="primary"><Building2 size={18} /> Invite teammate</button>}
+          eyebrow="Team"
+          title="Who should handle what?"
+          description="Choose who gets customer updates, who approves important replies, and when AI should ask a human."
+          action={<button className="primary" onClick={() => notify('Invite teammate flow opened')} type="button"><Building2 size={18} /> Invite teammate</button>}
         />
         <OrganizationPanel />
       </section>
@@ -776,7 +884,7 @@ function App() {
       <aside className="sidebar">
         <div className="brand">
           <div><Bot size={24} /></div>
-          <span>BhashaAgent AI</span>
+          <span>EveryAgent AI</span>
         </div>
         <nav>
           {navigation.map((item) => {
@@ -804,6 +912,7 @@ function App() {
         <WorkspaceMode />
         {pages[activePage]}
       </section>
+      <Toast message={toast} />
     </main>
   );
 }

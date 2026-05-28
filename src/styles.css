@@ -170,6 +170,21 @@ nav button:focus-visible {
   font-size: 14px;
 }
 
+.toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 50;
+  max-width: min(420px, calc(100vw - 36px));
+  padding: 13px 16px;
+  border: 1px solid #dfddd4;
+  border-radius: 8px;
+  background: #102421;
+  color: #ffffff;
+  box-shadow: 0 18px 40px rgba(16, 36, 33, 0.24);
+  font-weight: 900;
+}
+
 .eyebrow {
   display: block;
   color: #1d725b;
@@ -277,6 +292,139 @@ h1 {
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.78);
   box-shadow: 0 16px 50px rgba(16, 36, 33, 0.07);
+}
+
+.simple-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.simple-card {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  min-height: 250px;
+  padding: 18px;
+  border: 1px solid #dfddd4;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 16px 50px rgba(16, 36, 33, 0.07);
+}
+
+.simple-card h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.simple-card p {
+  margin: 0;
+  color: #52605b;
+  line-height: 1.5;
+}
+
+.step-number,
+.simple-icon {
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font-weight: 900;
+}
+
+.step-number {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  background: #102421;
+  color: #ffffff;
+}
+
+.simple-icon {
+  width: 48px;
+  height: 48px;
+  background: #f2b84b;
+  color: #102421;
+}
+
+.owner-panel {
+  background: #102421;
+  color: #ffffff;
+}
+
+.owner-panel .eyebrow,
+.owner-panel p {
+  color: #d9eee6;
+}
+
+.owner-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.owner-action {
+  display: grid;
+  grid-template-columns: 42px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 96px;
+  padding: 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  text-align: left;
+}
+
+.owner-action span {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  background: #f2b84b;
+  color: #102421;
+}
+
+.owner-action strong,
+.owner-action p,
+.owner-action b {
+  display: block;
+}
+
+.owner-action p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.owner-action b {
+  font-size: 28px;
+}
+
+.plain-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.plain-strip div {
+  padding: 16px;
+  border-left: 4px solid #c55038;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.plain-strip strong,
+.plain-strip span {
+  display: block;
+}
+
+.plain-strip span {
+  margin-top: 6px;
+  color: #52605b;
+  line-height: 1.45;
 }
 
 .stat-card {
@@ -859,7 +1007,10 @@ textarea {
 
   .stats-grid,
   .role-strip,
-  .playbook-grid {
+  .playbook-grid,
+  .simple-grid,
+  .owner-actions,
+  .plain-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -894,10 +1045,21 @@ textarea {
   .stats-grid,
   .role-strip,
   .playbook-grid,
+  .simple-grid,
+  .owner-actions,
+  .plain-strip,
   .agent-grid,
   .setup-grid,
   .simulator-controls {
     grid-template-columns: 1fr;
+  }
+
+  .owner-action {
+    grid-template-columns: 42px 1fr;
+  }
+
+  .owner-action b {
+    grid-column: 2;
   }
 
   nav {
@@ -921,6 +1083,11 @@ textarea {
 
   .kanban-column {
     min-height: auto;
+  }
+
+  .toast {
+    right: 18px;
+    bottom: 18px;
   }
 
   .bubble {

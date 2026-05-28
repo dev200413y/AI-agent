@@ -1,6 +1,6 @@
-# BhashaAgent AI
+# EveryAgent AI
 
-AI operations agent MVP for India-first multilingual calls, chat, support, campaigns, and team handoffs.
+Affordable AI operations agents for multilingual calls, chat, support, campaigns, and team handoffs.
 
 ## What it demonstrates
 
@@ -8,7 +8,7 @@ AI operations agent MVP for India-first multilingual calls, chat, support, campa
 - Omnichannel automation flow builder
 - Business knowledge setup
 - CRM-style lead tracking
-- India-first multilingual positioning
+- Global multilingual positioning with affordable plans for local businesses
 
 ## Run locally
 
@@ -17,6 +17,29 @@ npm install
 npm run api
 npm run dev
 ```
+
+Frontend runs on `http://localhost:5173` and backend runs on `http://localhost:4000`.
+
+## Backend API
+
+The local backend now exposes workspace-ready endpoints for:
+
+- `GET /api/health`
+- `GET /api/auth/session`
+- `POST /api/auth/demo-login`
+- `POST /api/auth/logout`
+- `GET /api/workspace`
+- `PATCH /api/workspace`
+- `GET /api/workspace/bootstrap`
+- `GET/POST/PATCH/DELETE /api/leads`
+- `GET/POST/PATCH/DELETE /api/agents`
+- `GET/POST/PATCH/DELETE /api/campaigns`
+- `GET/POST/PATCH /api/calls`
+- `GET/POST/PATCH/DELETE /api/workflows`
+- `GET/POST/PATCH /api/organization`
+- `GET /api/analytics`
+
+The backend is still using local JSON storage in [server/db.json](/C:/Users/varsh/OneDrive/Documents/ai automation agents/server/db.json), but the route structure is now ready to swap to Firebase, Postgres, or another persistent store.
 
 ## Firebase mode
 

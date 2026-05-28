@@ -1,4 +1,42 @@
 {
+  "session": {
+    "currentUserId": "user-owner",
+    "lastLoginAt": "2026-05-25T10:00:00.000Z",
+    "provider": "demo"
+  },
+  "workspace": {
+    "id": "workspace-demo",
+    "name": "EveryAgent Demo Workspace",
+    "slug": "everyagent-demo",
+    "industry": "Local business automation",
+    "timezone": "Asia/Calcutta",
+    "defaultLanguage": "Hinglish",
+    "features": [
+      "crm",
+      "agents",
+      "calls",
+      "campaigns",
+      "analytics",
+      "organization"
+    ],
+    "updatedAt": "2026-05-25T10:00:00.000Z"
+  },
+  "users": [
+    {
+      "id": "user-owner",
+      "name": "Varsh",
+      "email": "owner@everyagent.ai",
+      "role": "owner",
+      "workspaceId": "workspace-demo"
+    },
+    {
+      "id": "user-ops",
+      "name": "Priya Ops",
+      "email": "ops@everyagent.ai",
+      "role": "manager",
+      "workspaceId": "workspace-demo"
+    }
+  ],
   "workflowColumns": [
     {
       "id": "new",
@@ -15,12 +53,6 @@
           "title": "Website enquiry",
           "detail": "Ask budget, need, city, and timeline",
           "tag": "Chat"
-        },
-        {
-          "id": "custom-1779259928775",
-          "title": "Persisted workflow item",
-          "detail": "Custom workflow item",
-          "tag": "Custom"
         }
       ]
     },
@@ -61,22 +93,145 @@
       ]
     }
   ],
+  "leads": [
+    {
+      "id": "lead-crm-1",
+      "name": "Riya Sharma",
+      "source": "Chat",
+      "intent": "Demo booking",
+      "language": "Hinglish",
+      "status": "Hot",
+      "next": "Call at 5:30 PM",
+      "owner": "Sales Agent"
+    },
+    {
+      "id": "lead-crm-2",
+      "name": "Aman Verma",
+      "source": "Missed call",
+      "intent": "Price question",
+      "language": "Hindi",
+      "status": "New",
+      "next": "AI callback queued",
+      "owner": "Receptionist"
+    },
+    {
+      "id": "lead-crm-3",
+      "name": "Nisha Clinic",
+      "source": "Referral",
+      "intent": "Clinic ops",
+      "language": "English",
+      "status": "Warm",
+      "next": "Proposal follow-up",
+      "owner": "Owner"
+    },
+    {
+      "id": "lead-crm-4",
+      "name": "Sri Sai Traders",
+      "source": "Message",
+      "intent": "Catalog bot",
+      "language": "Telugu",
+      "status": "Hot",
+      "next": "Send payment link",
+      "owner": "Campaign Agent"
+    }
+  ],
+  "agents": [
+    {
+      "id": "agent-receptionist",
+      "name": "Front Desk Agent",
+      "role": "Receptionist",
+      "channels": ["voice", "chat"],
+      "languages": ["Hinglish", "Hindi", "English"],
+      "status": "active",
+      "handoffTarget": "Priya Ops"
+    },
+    {
+      "id": "agent-sales",
+      "name": "Revenue Agent",
+      "role": "Sales Agent",
+      "channels": ["voice", "chat", "sms"],
+      "languages": ["Hinglish", "Hindi", "Telugu"],
+      "status": "active",
+      "handoffTarget": "Varsh"
+    },
+    {
+      "id": "agent-support",
+      "name": "Support Desk Agent",
+      "role": "Support Agent",
+      "channels": ["chat", "email"],
+      "languages": ["English", "Hindi"],
+      "status": "active",
+      "handoffTarget": "Priya Ops"
+    }
+  ],
+  "campaigns": [
+    {
+      "id": "campaign-1",
+      "name": "Missed lead winback",
+      "channel": "Call + chat + SMS",
+      "audience": "New enquiries",
+      "status": "Running",
+      "metric": "38% replies",
+      "owner": "AI Campaign Agent"
+    },
+    {
+      "id": "campaign-2",
+      "name": "Monthly payment reminder",
+      "channel": "Voice + message",
+      "audience": "Due invoices",
+      "status": "Ready",
+      "metric": "124 contacts",
+      "owner": "Ops Team"
+    },
+    {
+      "id": "campaign-3",
+      "name": "Festive offer broadcast",
+      "channel": "Chat + email",
+      "audience": "Warm leads",
+      "status": "Draft",
+      "metric": "3 languages",
+      "owner": "AI Campaign Agent"
+    }
+  ],
   "calls": [
     {
-      "id": "call-1779259928778",
+      "id": "call-1",
       "number": "+91 91111 11111",
       "agent": "Sales Agent",
       "language": "Hindi",
       "status": "queued",
-      "createdAt": "2026-05-20T06:52:08.778Z"
-    },
-    {
-      "id": "call-1779259867709",
-      "number": "+91 90000 00000",
-      "agent": "Receptionist",
-      "language": "Hinglish",
-      "status": "queued",
-      "createdAt": "2026-05-20T06:51:07.709Z"
+      "note": "Lead follow-up for warm prospect",
+      "createdAt": "2026-05-25T10:00:00.000Z"
     }
-  ]
+  ],
+  "organization": {
+    "teams": [
+      {
+        "id": "team-sales",
+        "team": "Sales",
+        "agent": "Lead qualification agent",
+        "owner": "Rahul",
+        "handoff": "High-value leads"
+      },
+      {
+        "id": "team-frontdesk",
+        "team": "Front desk",
+        "agent": "Receptionist agent",
+        "owner": "Priya",
+        "handoff": "Bookings and reschedule"
+      },
+      {
+        "id": "team-support",
+        "team": "Support",
+        "agent": "Customer support agent",
+        "owner": "Amit",
+        "handoff": "Complaint escalation"
+      }
+    ],
+    "permissions": {
+      "owner": ["all"],
+      "manager": ["crm", "campaigns", "calls"],
+      "operator": ["calls", "crm"]
+    }
+  }
 }
